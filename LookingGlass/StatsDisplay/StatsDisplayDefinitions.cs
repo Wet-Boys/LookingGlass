@@ -222,10 +222,11 @@ namespace LookingGlass.StatsDisplay
             //RoundToInt because (int) often drops a % and Ceil sometimes Adds one.
             //It's really just floating point errors
 
-            StatsDisplayClass.statDictionary.Add("combo", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.currentCombatDamage}{styleString}"; });
-            StatsDisplayClass.statDictionary.Add("currentCombatDamage", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.currentCombatDamage}{styleString}"; }); //Needs to be kept for old version support
-            StatsDisplayClass.statDictionary.Add("maxCombo", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.maxCombo}{styleString}"; });
-            StatsDisplayClass.statDictionary.Add("maxComboThisRun", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.maxRunCombo}{styleString}"; });
+            //Combo damage can go past int.MaxValue, so don't cast it to int
+            StatsDisplayClass.statDictionary.Add("combo", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.currentCombatDamage).ToString("0")}{styleString}"; });
+            StatsDisplayClass.statDictionary.Add("currentCombatDamage", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.currentCombatDamage).ToString("0")}{styleString}"; }); //Needs to be kept for old version support
+            StatsDisplayClass.statDictionary.Add("maxCombo", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.maxCombo).ToString("0")}{styleString}"; });
+            StatsDisplayClass.statDictionary.Add("maxComboThisRun", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.maxRunCombo).ToString("0")}{styleString}"; });
 
             StatsDisplayClass.statDictionary.Add("killCombo", cachedUserBody => { return $"{damageString}{BasePlugin.instance.dpsMeter.currentComboKills}{styleString}"; });
             StatsDisplayClass.statDictionary.Add("currentCombatKills", cachedUserBody => { return $"{damageString}{BasePlugin.instance.dpsMeter.currentComboKills}{styleString}"; });
