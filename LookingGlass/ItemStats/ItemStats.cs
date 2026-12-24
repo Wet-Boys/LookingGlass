@@ -1,5 +1,6 @@
 ﻿using BepInEx.Configuration;
 using LookingGlass.Base;
+using LookingGlass.HidePickupNotifs;
 using LookingGlass.StatsDisplay;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
@@ -815,7 +816,9 @@ namespace LookingGlass.ItemStatsNameSpace
 
             if (uniquePickup.pickupIndex != PickupIndex.none)
             {
+                HidePickupNotifications.showingPing = true;
                 CharacterMasterNotificationQueue.PushPickupNotification(characterMaster, uniquePickup);
+                HidePickupNotifications.showingPing = false;
                 PutLastNotificationFirst(characterMaster);
             }
         }
