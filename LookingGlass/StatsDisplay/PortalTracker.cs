@@ -1,4 +1,5 @@
 ﻿using LookingGlass.Base;
+using LookingGlass.StatsDisplay;
 using MonoMod.RuntimeDetour;
 using RoR2;
 using System;
@@ -81,11 +82,16 @@ namespace LookingGlass
 
         }
 
+        static string Style(string style, string text)
+        {
+            return StatsDisplayClass.builtInColors.Value ? $"<style={style}>{text}</style>" : text;
+        }
+
         public string ReturnAllAvailablePortals()
         {
             if (!TeleporterInteraction.instance)
             {
-                return "<style=cStack>None</style>";
+                return Style("cStack", "None");
             }
             else
             {
@@ -94,46 +100,46 @@ namespace LookingGlass
                 if (shopPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cLunarObjective>Bazaar </style>";
+                    ActivePortals += Style("cLunarObjective", "Bazaar ");
                 }
                 if (goldPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsDamage>Gold </style>";
+                    ActivePortals += Style("cIsDamage", "Gold ");
                 }
                 if (_accessNode)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsHealth>Node </style>";
+                    ActivePortals += Style("cIsHealth", "Node ");
                 }
                 if (_acPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsUtility>Encrypted </style>";
+                    ActivePortals += Style("cIsUtility", "Encrypted ");
                 }
                 if (_greenPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsHealing>Storm </style>";
+                    ActivePortals += Style("cIsHealing", "Storm ");
                 }
                 if (_voidPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsVoid>Void </style>";
+                    ActivePortals += Style("cIsVoid", "Void ");
                 }
                 if (msPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsUtility>Celestial </style>";
+                    ActivePortals += Style("cIsUtility", "Celestial ");
                 }
                 if (_artifactPortal)
                 {
                     portals++;
-                    ActivePortals += "<style=cIsDeath>Artifact </style>";
+                    ActivePortals += Style("cIsDeath", "Artifact ");
                 }
                 if (portals == 0)
                 {
-                    return "<style=cStack>None</style>";
+                    return Style("cStack", "None");
                 }
                 return $"<size={(int)(7f / (7f + portals) * 100f)}%>{ActivePortals}</size>";
             }
