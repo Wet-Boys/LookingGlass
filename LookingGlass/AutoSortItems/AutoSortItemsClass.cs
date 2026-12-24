@@ -512,7 +512,8 @@ namespace LookingGlass.AutoSortItems
             {
                 // create a reverse mapping to avoid quadratic-time checking for acquisition order
                 acquiredOrder = new();
-                for (int i = 0; i < items.Count(); i++)
+                // the display's array is a reused buffer, anything past count is leftover junk that would overwrite the real positions
+                for (int i = 0; i < count; i++)
                 {
                     acquiredOrder[items[i]] = i;
                 }
