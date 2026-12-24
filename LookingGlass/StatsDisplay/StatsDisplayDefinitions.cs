@@ -235,7 +235,8 @@ namespace LookingGlass.StatsDisplay
             StatsDisplayClass.statDictionary.Add("remainingComboDuration", cachedUserBody => { return $"{utilityString}{(int)BasePlugin.instance.dpsMeter.timer + 1}{styleString}"; });
             #endregion
 
-            StatsDisplayClass.statDictionary.Add("experience", cachedUserBody => { return $"{utilityString}{(cachedUserBody.experience).ToString(floatPrecision)}{styleString}"; });
+            //CharacterBody.experience is never set by the game, experience is tracked per team
+            StatsDisplayClass.statDictionary.Add("experience", cachedUserBody => { return $"{utilityString}{(TeamManager.instance ? TeamManager.instance.GetTeamExperience(cachedUserBody.teamComponent.teamIndex).ToString() : "N/A")}{styleString}"; });
             StatsDisplayClass.statDictionary.Add("level", cachedUserBody => { return $"{utilityString}{(cachedUserBody.level)}{styleString}"; });
 
             StatsDisplayClass.statDictionary.Add("difficultyCoefficient", cachedUserBody => { return $"{damageString}{(Run.instance ? Run.instance.difficultyCoefficient.ToString(floatPrecision) : "N/A")}{styleString}"; });
