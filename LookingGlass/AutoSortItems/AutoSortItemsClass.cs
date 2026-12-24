@@ -448,7 +448,11 @@ namespace LookingGlass.AutoSortItems
             // if (self != null && (self.inventory != null || SortDeathScreen.Value))
             if (self != null && (Run.instance && Run.instance.isRunning || SortDeathScreen.Value))
             {
-                display = self;
+                // pickup menus are sorted by the stacks of this display, so don't switch to one showing another player's inventory
+                if (!display || !self.inventory || self.inventory == LocalUserManager.GetFirstLocalUser()?.cachedMaster?.inventory)
+                {
+                    display = self;
+                }
                 var temp = self.itemOrder;
                 try
                 {
