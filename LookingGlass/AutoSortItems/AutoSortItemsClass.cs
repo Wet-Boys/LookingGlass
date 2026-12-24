@@ -221,6 +221,10 @@ namespace LookingGlass.AutoSortItems
 
         internal (PickupPickerController.Option[], List<int>) SortPickupPicker(PickupPickerController.Option[] options, bool isCommand, CraftingController mealPrep)
         {
+            if (isCommand && SortCommand.Value == CommandSortType.Off)
+            {
+                return (options, [-1]); // -1 indicates no sorting
+            }
             //Mealprep can have Equipment in it, how do we deal with that
             List<int> mapping = new List<int>(options.Length);
             if (mealPrep == null)
