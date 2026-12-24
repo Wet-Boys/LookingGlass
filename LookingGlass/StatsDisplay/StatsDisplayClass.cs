@@ -101,16 +101,15 @@ namespace LookingGlass.StatsDisplay
             + "\n bleedChance, bleedChanceWithLuck"
 
             + "\n maxHealth, maxShield, maxBarrier "
-            + "\n hpAddPercent, healthAddPercent, shieldAddPercent"
             + "\n effectiveHealth, effectiveMaxHealth"
             + "\n shieldFraction, barrierDecayRate"
             + "\n healthPercentage"
             + "\n regen, regenHp, regenRaw"
             + "\n armor, armorDamageReduction"
             + "\n curseHealthReduction "
-            + "\n hasOSP "
+            + "\n hasOneShotProtection "
             + "\n damagePercent, damagePercentWithWatch"
-            + "\n maxHpPercent, maxHealthStat, maxShieldStat"
+            + "\n maxHpPercent, maxHealthPercent, maxShieldPercent"
 
             + "\n speed, speedPercent, speedPercentSprintAffected"
             + "\n velocity, acceleration "
