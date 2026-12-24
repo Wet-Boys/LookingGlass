@@ -819,8 +819,26 @@ namespace LookingGlass.ItemStatsNameSpace
                 HidePickupNotifications.showingPing = true;
                 CharacterMasterNotificationQueue.PushPickupNotification(characterMaster, uniquePickup);
                 HidePickupNotifications.showingPing = false;
-                PutLastNotificationFirst(characterMaster);
+                if (HasPickupNotification(uniquePickup.pickupIndex))
+                {
+                    PutLastNotificationFirst(characterMaster);
+                }
             }
+        }
+
+        //Matches what PushPickupNotification adds to the queue, lunar coins for example don't have a notification
+        static bool HasPickupNotification(PickupIndex pickupIndex)
+        {
+            PickupDef pickupDef = PickupCatalog.GetPickupDef(pickupIndex);
+            if (pickupDef.itemIndex != ItemIndex.None)
+            {
+                return !ItemCatalog.GetItemDef(pickupDef.itemIndex).hidden;
+            }
+            if (pickupDef.keyItemIndex != KeyItemIndex.None)
+            {
+                return !KeyItemCatalog.GetKeyItemDef(pickupDef.keyItemIndex).hidden;
+            }
+            return pickupDef.equipmentIndex != EquipmentIndex.None || pickupDef.droneIndex != DroneIndex.None;
         }
 
         internal void PutLastNotificationFirst(CharacterMaster characterMaster, float durationOverride = 5f)
