@@ -221,6 +221,10 @@ namespace LookingGlass.AutoSortItems
 
         internal (PickupPickerController.Option[], List<int>) SortPickupPicker(PickupPickerController.Option[] options, bool isCommand, CraftingController mealPrep)
         {
+            if (isCommand && SortCommand.Value == CommandSortType.Off)
+            {
+                return (options, [-1]); // -1 indicates no sorting
+            }
             //Mealprep can have Equipment in it, how do we deal with that
             List<int> mapping = new List<int>(options.Length);
             if (mealPrep == null)
@@ -293,7 +297,13 @@ namespace LookingGlass.AutoSortItems
 
 
                 // make mapping of what was changed
-                mapping = Enumerable.ToList(Enumerable.Select(items, (ItemIndex item) => unSortedItems.IndexOf(item)));
+                foreach (ItemIndex item in items)
+                {
+                    int index = unSortedItems.IndexOf(item);
+                    mapping.Add(index);
+                    // the same item can be listed more than once (permanent and rented), so don't map to this option again
+                    unSortedItems[index] = ItemIndex.None;
+                }
 
             }
             else if (mealPrep && sortCraftableItems.Value)
@@ -438,7 +448,11 @@ namespace LookingGlass.AutoSortItems
             // if (self != null && (self.inventory != null || SortDeathScreen.Value))
             if (self != null && (Run.instance && Run.instance.isRunning || SortDeathScreen.Value))
             {
-                display = self;
+                // pickup menus are sorted by the stacks of this display, so don't switch to one showing another player's inventory
+                if (!display || !self.inventory || self.inventory == LocalUserManager.GetFirstLocalUser()?.cachedMaster?.inventory)
+                {
+                    display = self;
+                }
                 var temp = self.itemOrder;
                 try
                 {
@@ -512,7 +526,8 @@ namespace LookingGlass.AutoSortItems
             {
                 // create a reverse mapping to avoid quadratic-time checking for acquisition order
                 acquiredOrder = new();
-                for (int i = 0; i < items.Count(); i++)
+                // the display's array is a reused buffer, anything past count is leftover junk that would overwrite the real positions
+                for (int i = 0; i < count; i++)
                 {
                     acquiredOrder[items[i]] = i;
                 }

@@ -13,6 +13,7 @@ using RoR2.UI;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using TMPro;
@@ -85,6 +86,8 @@ namespace LookingGlass.StatsDisplay
         public static bool deathScreen;
         static readonly Regex statsRegex = new(@"(?<!\\)\[(\w+)\]", RegexOptions.Compiled);
         static JobHandle regexHandle;
+        // the game sets the culture of the main thread to match its language, job threads still have the one from the OS
+        static CultureInfo mainThreadCulture;
         // using timer as updating canvas with large changed strings is not cheap
         float timer;
 
@@ -101,16 +104,15 @@ namespace LookingGlass.StatsDisplay
             + "\n bleedChance, bleedChanceWithLuck"
 
             + "\n maxHealth, maxShield, maxBarrier "
-            + "\n hpAddPercent, healthAddPercent, shieldAddPercent"
             + "\n effectiveHealth, effectiveMaxHealth"
             + "\n shieldFraction, barrierDecayRate"
             + "\n healthPercentage"
             + "\n regen, regenHp, regenRaw"
             + "\n armor, armorDamageReduction"
             + "\n curseHealthReduction "
-            + "\n hasOSP "
+            + "\n hasOneShotProtection "
             + "\n damagePercent, damagePercentWithWatch"
-            + "\n maxHpPercent, maxHealthStat, maxShieldStat"
+            + "\n maxHpPercent, maxHealthPercent, maxShieldPercent"
 
             + "\n speed, speedPercent, speedPercentSprintAffected"
             + "\n velocity, acceleration "
@@ -1001,6 +1003,7 @@ namespace LookingGlass.StatsDisplay
                 if (timer <= 0)
                 {
                     // start new job that will be completed next tick
+                    mainThreadCulture = CultureInfo.CurrentCulture;
                     regexHandle = new RegexJob().Schedule();
                 }
             }
@@ -1031,6 +1034,7 @@ namespace LookingGlass.StatsDisplay
         {
             if (statsDisplay.Value != StatsDisplayEnum.Off && cachedUserBody)
             {
+                mainThreadCulture = CultureInfo.CurrentCulture;
                 regexHandle = new RegexJob().Schedule(regexHandle);
                 timer = 0;
                 FixedUpdate();
@@ -1071,6 +1075,7 @@ namespace LookingGlass.StatsDisplay
             {
                 try
                 {
+                    CultureInfo.CurrentCulture = mainThreadCulture;
                     output = GenerateStatsText();
                 }
                 catch (Exception e) { Log.Error(e); }

@@ -222,10 +222,11 @@ namespace LookingGlass.StatsDisplay
             //RoundToInt because (int) often drops a % and Ceil sometimes Adds one.
             //It's really just floating point errors
 
-            StatsDisplayClass.statDictionary.Add("combo", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.currentCombatDamage}{styleString}"; });
-            StatsDisplayClass.statDictionary.Add("currentCombatDamage", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.currentCombatDamage}{styleString}"; }); //Needs to be kept for old version support
-            StatsDisplayClass.statDictionary.Add("maxCombo", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.maxCombo}{styleString}"; });
-            StatsDisplayClass.statDictionary.Add("maxComboThisRun", cachedUserBody => { return $"{damageString}{(int)BasePlugin.instance.dpsMeter.maxRunCombo}{styleString}"; });
+            //Combo damage can go past int.MaxValue, so don't cast it to int
+            StatsDisplayClass.statDictionary.Add("combo", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.currentCombatDamage).ToString("0")}{styleString}"; });
+            StatsDisplayClass.statDictionary.Add("currentCombatDamage", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.currentCombatDamage).ToString("0")}{styleString}"; }); //Needs to be kept for old version support
+            StatsDisplayClass.statDictionary.Add("maxCombo", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.maxCombo).ToString("0")}{styleString}"; });
+            StatsDisplayClass.statDictionary.Add("maxComboThisRun", cachedUserBody => { return $"{damageString}{System.Math.Floor(BasePlugin.instance.dpsMeter.maxRunCombo).ToString("0")}{styleString}"; });
 
             StatsDisplayClass.statDictionary.Add("killCombo", cachedUserBody => { return $"{damageString}{BasePlugin.instance.dpsMeter.currentComboKills}{styleString}"; });
             StatsDisplayClass.statDictionary.Add("currentCombatKills", cachedUserBody => { return $"{damageString}{BasePlugin.instance.dpsMeter.currentComboKills}{styleString}"; });
@@ -235,7 +236,8 @@ namespace LookingGlass.StatsDisplay
             StatsDisplayClass.statDictionary.Add("remainingComboDuration", cachedUserBody => { return $"{utilityString}{(int)BasePlugin.instance.dpsMeter.timer + 1}{styleString}"; });
             #endregion
 
-            StatsDisplayClass.statDictionary.Add("experience", cachedUserBody => { return $"{utilityString}{(cachedUserBody.experience).ToString(floatPrecision)}{styleString}"; });
+            //CharacterBody.experience is never set by the game, experience is tracked per team
+            StatsDisplayClass.statDictionary.Add("experience", cachedUserBody => { return $"{utilityString}{(TeamManager.instance ? TeamManager.instance.GetTeamExperience(cachedUserBody.teamComponent.teamIndex).ToString() : "N/A")}{styleString}"; });
             StatsDisplayClass.statDictionary.Add("level", cachedUserBody => { return $"{utilityString}{(cachedUserBody.level)}{styleString}"; });
 
             StatsDisplayClass.statDictionary.Add("difficultyCoefficient", cachedUserBody => { return $"{damageString}{(Run.instance ? Run.instance.difficultyCoefficient.ToString(floatPrecision) : "N/A")}{styleString}"; });

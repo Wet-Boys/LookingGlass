@@ -25,7 +25,7 @@ healthPercentage
 regen, regenHp
 armor, armorDamageReduction
 curseHealthReduction
-hasOSP
+hasOneShotProtection
 
 speed, speedPercent, velocity
 acceleration

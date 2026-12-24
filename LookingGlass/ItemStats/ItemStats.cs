@@ -1,5 +1,6 @@
 ﻿using BepInEx.Configuration;
 using LookingGlass.Base;
+using LookingGlass.HidePickupNotifs;
 using LookingGlass.StatsDisplay;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
@@ -815,9 +816,29 @@ namespace LookingGlass.ItemStatsNameSpace
 
             if (uniquePickup.pickupIndex != PickupIndex.none)
             {
+                HidePickupNotifications.showingPing = true;
                 CharacterMasterNotificationQueue.PushPickupNotification(characterMaster, uniquePickup);
-                PutLastNotificationFirst(characterMaster);
+                HidePickupNotifications.showingPing = false;
+                if (HasPickupNotification(uniquePickup.pickupIndex))
+                {
+                    PutLastNotificationFirst(characterMaster);
+                }
             }
+        }
+
+        //Matches what PushPickupNotification adds to the queue, lunar coins for example don't have a notification
+        static bool HasPickupNotification(PickupIndex pickupIndex)
+        {
+            PickupDef pickupDef = PickupCatalog.GetPickupDef(pickupIndex);
+            if (pickupDef.itemIndex != ItemIndex.None)
+            {
+                return !ItemCatalog.GetItemDef(pickupDef.itemIndex).hidden;
+            }
+            if (pickupDef.keyItemIndex != KeyItemIndex.None)
+            {
+                return !KeyItemCatalog.GetKeyItemDef(pickupDef.keyItemIndex).hidden;
+            }
+            return pickupDef.equipmentIndex != EquipmentIndex.None || pickupDef.droneIndex != DroneIndex.None;
         }
 
         internal void PutLastNotificationFirst(CharacterMaster characterMaster, float durationOverride = 5f)

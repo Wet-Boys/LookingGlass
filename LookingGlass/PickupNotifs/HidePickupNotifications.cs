@@ -14,6 +14,8 @@ namespace LookingGlass.HidePickupNotifs
     {
         public static ConfigEntry<bool> disablePickupNotifications;
         private static Hook overrideHook;
+        // item info on ping reuses pickup notifications but has its own config
+        internal static bool showingPing = false;
 
         public HidePickupNotifications()
         {
@@ -31,18 +33,18 @@ namespace LookingGlass.HidePickupNotifs
         }
         void InitHooks()
         {
-            var targetMethod = typeof(CharacterMasterNotificationQueue).GetMethod(nameof(CharacterMasterNotificationQueue.PushPickupNotification), new[] { typeof(CharacterMaster), typeof(PickupIndex), typeof(bool), typeof(int) });
+            var targetMethod = typeof(CharacterMasterNotificationQueue).GetMethod(nameof(CharacterMasterNotificationQueue.PushPickupNotification), new[] { typeof(CharacterMaster), typeof(UniquePickup) });
             //var targetMethod = typeof(CharacterMasterNotificationQueue).GetMethod(nameof(CharacterMasterNotificationQueue.PushPickupNotification), BindingFlags.Public | BindingFlags.Static);
             var destMethod = typeof(HidePickupNotifications).GetMethod(nameof(PushPickupNotification), BindingFlags.NonPublic | BindingFlags.Instance);
             overrideHook = new Hook(targetMethod, destMethod, this);
         }
-        void PushPickupNotification(Action<CharacterMaster, PickupIndex, bool, int> orig, CharacterMaster characterMaster, PickupIndex pickupIndex, bool isTemporary, int upgradeCount)
+        void PushPickupNotification(Action<CharacterMaster, UniquePickup> orig, CharacterMaster characterMaster, UniquePickup uniquePickup)
         {
-            if (disablePickupNotifications.Value)
+            if (disablePickupNotifications.Value && !showingPing)
             {
                 return;
             }
-            orig(characterMaster, pickupIndex, isTemporary, upgradeCount);
+            orig(characterMaster, uniquePickup);
         }
     }
 }

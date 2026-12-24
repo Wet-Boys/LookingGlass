@@ -6,7 +6,7 @@ using RiskOfOptions.OptionConfigs;
 using RiskOfOptions.Options;
 using RoR2;
 using System;
-using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
@@ -20,6 +20,8 @@ namespace LookingGlass.DPSMeterStuff
 
 
         public float damageDealtSincePeriod = 0;
+        // hits that are part of damageDealtSincePeriod, oldest first
+        private readonly Queue<(float time, float damage)> recentHits = new();
         public float currentCombatDamage = 0;
         public static ConfigEntry<float> maxComboConfigEntry;
         public float maxCombo = 0;
@@ -52,6 +54,7 @@ namespace LookingGlass.DPSMeterStuff
             SetupRiskOfOptions();
             if (disableDPSMeter.Value)
             {
+                timer = -1f; // no combo to finish in FixedUpdate, the max combo configs aren't bound
                 return;
             }
 
@@ -94,6 +97,9 @@ namespace LookingGlass.DPSMeterStuff
         {
             orig(self);
             damageDealtSincePeriod = 0;
+            recentHits.Clear();
+            currentCombatDamage = 0;
+            currentComboKills = 0;
             maxRunCombo = 0;
             killsThisRun = 0;
             maxRunKillCombo = 0;
@@ -142,7 +148,7 @@ namespace LookingGlass.DPSMeterStuff
                             }
                         }
                     }
-                    Run.instance.StartCoroutine(RemoveFromDamageDealtAfterSeconds(DPS_MAX_TIME, damageDealtMessage.damage));
+                    recentHits.Enqueue((Time.time, damageDealtMessage.damage));
                 }
             }
             catch (Exception)
@@ -150,18 +156,20 @@ namespace LookingGlass.DPSMeterStuff
             }
         }
         //Who the fuck made ALL DAMAGE int
-        //This seems like not the best thing to spam up to 10s of times per second tbh.
-        IEnumerator RemoveFromDamageDealtAfterSeconds(float time, float damage)
+        void RemoveExpiredHits()
         {
-            yield return new WaitForSeconds(time);
-            damageDealtSincePeriod -= damage;
-            if (damageDealtSincePeriod < 0)
+            while (recentHits.Count > 0 && Time.time - recentHits.Peek().time >= DPS_MAX_TIME)
             {
-                damageDealtSincePeriod = 0;
+                damageDealtSincePeriod -= recentHits.Dequeue().damage;
+                if (recentHits.Count == 0 || damageDealtSincePeriod < 0)
+                {
+                    damageDealtSincePeriod = 0;
+                }
             }
         }
         internal void FixedUpdate()
         {
+            RemoveExpiredHits();
             if (timer > 0)
             {
                 timer -= Time.deltaTime;

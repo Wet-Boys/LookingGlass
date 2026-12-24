@@ -161,6 +161,11 @@ namespace LookingGlass.CommandItemCount
                 // sort the options and record sorting map. Sorting map is used later to make sure the correct item is scrapped/selected when clicking the corrosponding item button.
                 (options, optionMap) = BasePlugin.instance.autoSortItems.SortPickupPicker(options, commandSettings, isMealprep);
             }
+            else
+            {
+                // CraftingController overrides OnDisplayBegin without calling base, so OnDisplayBeginStuff doesn't clear the map of the previously opened menu
+                optionMap = [-1];
+            }
 
 
             orig(self, options);
