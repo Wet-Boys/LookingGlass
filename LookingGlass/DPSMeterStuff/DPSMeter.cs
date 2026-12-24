@@ -95,6 +95,8 @@ namespace LookingGlass.DPSMeterStuff
         {
             orig(self);
             damageDealtSincePeriod = 0;
+            currentCombatDamage = 0;
+            currentComboKills = 0;
             maxRunCombo = 0;
             killsThisRun = 0;
             maxRunKillCombo = 0;
