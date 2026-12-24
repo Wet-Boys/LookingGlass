@@ -297,7 +297,13 @@ namespace LookingGlass.AutoSortItems
 
 
                 // make mapping of what was changed
-                mapping = Enumerable.ToList(Enumerable.Select(items, (ItemIndex item) => unSortedItems.IndexOf(item)));
+                foreach (ItemIndex item in items)
+                {
+                    int index = unSortedItems.IndexOf(item);
+                    mapping.Add(index);
+                    // the same item can be listed more than once (permanent and rented), so don't map to this option again
+                    unSortedItems[index] = ItemIndex.None;
+                }
 
             }
             else if (mealPrep && sortCraftableItems.Value)
