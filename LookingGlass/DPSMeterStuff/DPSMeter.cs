@@ -52,6 +52,7 @@ namespace LookingGlass.DPSMeterStuff
             SetupRiskOfOptions();
             if (disableDPSMeter.Value)
             {
+                timer = -1f; // no combo to finish in FixedUpdate, the max combo configs aren't bound
                 return;
             }
 
