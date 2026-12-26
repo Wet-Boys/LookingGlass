@@ -300,7 +300,7 @@ namespace LookingGlass.CommandItemCount
             {
                 ItemDef itemDef = ItemCatalog.GetItemDef(corruption.Items[0]);
                 ItemTierDef itemTierDef = ItemTierCatalog.GetItemTierDef(itemDef.tier);
-                string color = ColorCatalog.GetColorHexString(itemTierDef.colorIndex);
+                string color = ColorCatalog.GetColorHexString(itemTierDef?.colorIndex ?? ColorCatalog.ColorIndex.Tier1Item);
                 hgtextMeshProUGUI.text += $"\n<color=#{color}>x{corruption.ItemCount}</color>";
             }
 
