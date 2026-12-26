@@ -135,13 +135,16 @@ namespace LookingGlass.CommandItemCount
 
             bool potentialOrFragment = false;
             bool commandSettings = false;
+            bool dontSort = false;
             CraftingController isMealprep = null;
             if (self.pickerController)
             {
                 commandSettings = self.pickerController.name.StartsWith("CommandCube");
                 //If is a option pickup && not a command pickup
-                potentialOrFragment = !commandSettings && self.pickerController.GetComponent<PickupIndexNetworker>(); 
- 
+                potentialOrFragment = !commandSettings && self.pickerController.GetComponent<PickupIndexNetworker>();
+
+                dontSort = self.pickerController.GetComponent<PickupPickerOptionGrouper>(); //Hallowed Potentials have 3 groups for 3 pickups, sorting the entire order makes it look really strange
+
                 isMealprep = self.pickerController.GetComponent<CraftingController>();
             }
 
@@ -150,9 +153,9 @@ namespace LookingGlass.CommandItemCount
 
             ReadOnlyCollection<MPButton> elements = self.buttonAllocator.elements;
             Inventory inventory = LocalUserManager.GetFirstLocalUser().cachedMasterController.master.inventory;
- 
-            bool dontSort = potentialOrFragment && !AutoSortItemsClass.SortPotentials.Value;
-            dontSort = dontSort | isMealprep && !AutoSortItemsClass.sortCraftableItems.Value;
+
+            dontSort = dontSort | (potentialOrFragment && !AutoSortItemsClass.SortPotentials.Value);
+            dontSort = dontSort | (isMealprep && !AutoSortItemsClass.sortCraftableItems.Value);
             if (!dontSort)
             {
                 // sort the options and record sorting map. Sorting map is used later to make sure the correct item is scrapped/selected when clicking the corrosponding item button.
@@ -179,7 +182,7 @@ namespace LookingGlass.CommandItemCount
 
             for (int i = 0; i < options.Length; i++)
             {
-                ItemIndex itemIndex = PickupCatalog.GetPickupDef(options[i].pickupIndex).itemIndex;
+                ItemIndex itemIndex = PickupCatalog.GetPickupDef(options[i].pickup.pickupIndex).itemIndex;
 
                 //Equipments can show up too yknow
                 //No need to show a counter for those
@@ -237,7 +240,7 @@ namespace LookingGlass.CommandItemCount
                 withOneMore = withOneMore && options[i].available;
 
                 if (commandToolTips.Value)
-                    CreateToolTip(elements[i].transform, PickupCatalog.GetPickupDef(options[i].pickupIndex), count, withOneMore, corruption);
+                    CreateToolTip(elements[i].transform, PickupCatalog.GetPickupDef(options[i].pickup.pickupIndex), count, withOneMore, corruption);
 
 
             }
@@ -380,6 +383,9 @@ namespace LookingGlass.CommandItemCount
 
             tooltipProvider.SetContent(content);
 
+            // 1.5.0 Command buttons come with the tooltip disabled
+            tooltipProvider.enabled = true;
+            
             tooltipProvider.AllowTooltipOnNavigationSelect = true;
         }
     }
